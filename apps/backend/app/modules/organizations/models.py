@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, String, Uuid, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -45,4 +45,14 @@ class Organization(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+
+    memberships: Mapped[list["Membership"]] = relationship(
+    back_populates="organization",
+    cascade="all, delete-orphan",
+    )
+
+    workspaces: Mapped[list["Workspace"]] = relationship(
+    back_populates="organization",
+    cascade="all, delete-orphan",
     )

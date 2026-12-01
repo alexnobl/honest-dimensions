@@ -2,6 +2,8 @@ from fastapi import FastAPI
 
 from app.api.v1.health import router as health_router
 
+import app.database.models
+
 app = FastAPI(
     title="HONEST DIMENSIONS API",
     description="An AI-powered enterprise knowledge platform.",

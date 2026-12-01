@@ -4,6 +4,9 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database.session import engine
 
+# Register all SQLAlchemy models before tests configure ORM relationships.
+import app.database.models
+
 
 @pytest.fixture
 def db_session():
