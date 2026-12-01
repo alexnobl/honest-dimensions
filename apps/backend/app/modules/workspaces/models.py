@@ -37,7 +37,6 @@ class Workspace(Base):
         Uuid,
         ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
 
     name: Mapped[str] = mapped_column(
