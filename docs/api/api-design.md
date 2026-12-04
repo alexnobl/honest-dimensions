@@ -39,6 +39,46 @@ Base path: /api/v1/
 | POST | /auth/logout | Logout |
 | GET | /users/me | Current user |
 
+### 4.1 Register User
+
+**Endpoint:** `POST /api/v1/auth/register`
+
+**Authentication:** Not required
+
+**Request Body:**
+
+```json
+{
+  "email": "alex@example.com",
+  "password": "MySecurePassword123!"
+}
+```
+
+**Success Response:** `201 Created`
+
+```json
+{
+  "id": "uuid",
+  "email": "alex@example.com",
+  "is_active": true
+}
+```
+
+**Error Responses:**
+
+| Status | Description |
+|---|---|
+| 409 | Email already registered |
+| 422 | Invalid email or password |
+| 500 | Unexpected server error |
+
+**Implementation Details:**
+- Email addresses are normalized to lowercase.
+- Passwords are hashed using Argon2id.
+- Password hashes are never exposed in API responses.
+- Registration creates only a User account.
+- Organization creation and membership assignment are separate workflows.
+
 Protected requests use:
 
 Authorization: Bearer <access_token>
