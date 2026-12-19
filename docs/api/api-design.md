@@ -79,6 +79,105 @@ Base path: /api/v1/
 - Registration creates only a User account.
 - Organization creation and membership assignment are separate workflows.
 
+### 4.2 Login
+
+**Endpoint:** `POST /api/v1/auth/login`
+
+Authenticates an existing user using their email and password.
+
+**Request:**
+
+```json
+{
+  "email": "user@example.com",
+  "password": "your-password"
+}
+```
+
+**Successful response — 200 OK:**
+
+```json
+{
+  "access_token": "<access-jwt>",
+  "refresh_token": "<refresh-jwt>",
+  "token_type": "bearer",
+  "expires_in": 900
+}
+```
+
+**Error responses:**
+
+- `401 Unauthorized`: Invalid email or password.
+- `422 Unprocessable Entity`: Invalid request data.
+
+The API returns a generic authentication error to avoid revealing whether an email address is registered.
+
+### 4.3 Refresh Access Token
+
+**Endpoint:** `POST /api/v1/auth/refresh`
+
+Exchanges an active refresh token for a new access token and refresh token.
+
+**Request:**
+
+```json
+{
+  "refresh_token": "<refresh-jwt>"
+}
+```
+
+**Successful response — 200 OK:**
+
+Returns the same token response structure as login.
+
+**Error responses:**
+
+- `401 Unauthorized`: Invalid, expired, revoked or reused refresh token.
+- `422 Unprocessable Entity`: Invalid request data.
+
+Refresh tokens are tracked in PostgreSQL using their unique JWT IDs (`jti`).
+
+Each successful refresh revokes the previous refresh token and creates a replacement within the same token family.
+
+Reuse of a revoked refresh token triggers revocation of its entire token family.
+
+### 4.4 Logout
+
+**Endpoint:** `POST /api/v1/auth/logout`
+
+Revokes an active refresh token and terminates its refresh session.
+
+**Request:**
+
+```json
+{
+  "refresh_token": "<refresh-jwt>"
+}
+```
+
+**Successful response:**
+
+`204 No Content`
+
+**Error responses:**
+
+- `401 Unauthorized`: Invalid, expired or already-revoked refresh token.
+- `422 Unprocessable Entity`: Invalid request data.
+
+Logout revokes the supplied refresh token. Previously issued access tokens remain valid until their expiration.
+
+### 4.5 Token Lifecycle and Security
+
+- Access tokens use HS256 signing and have a 15-minute lifetime.
+- Refresh tokens have a 7-day lifetime.
+- JWT claims include `sub`, `type`, `iat`, `exp` and `jti`.
+- Refresh-token metadata is stored in PostgreSQL; raw refresh JWTs are not stored.
+- Each login creates a separate refresh-token family.
+- Refresh-token rotation invalidates the previous token.
+- Reuse detection revokes all active tokens in the affected family.
+- Passwords are hashed using Argon2id.
+- JWT signing secrets are loaded from environment configuration and must never be committed to source control.
+
 Protected requests use:
 
 Authorization: Bearer <access_token>

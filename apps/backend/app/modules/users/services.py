@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.modules.users.models import User
 
 
@@ -58,5 +58,28 @@ def register_user(
             )
 
         raise
+
+    return user
+
+
+class InvalidCredentialsError(Exception):
+    """Raised when login credentials are invalid."""
+
+
+def authenticate_user(db: Session, email: str, password: str) -> User:
+    normalized_email = email.strip().lower()
+
+    user = db.scalar(
+        select(User).where(User.email == normalized_email)
+    )
+
+    if user is None:
+        raise InvalidCredentialsError("Invalid email or password.")
+
+    if not verify_password(password, user.password_hash):
+        raise InvalidCredentialsError("Invalid email or password.")
+
+    if not user.is_active:
+        raise InvalidCredentialsError("Invalid email or password.")
 
     return user
